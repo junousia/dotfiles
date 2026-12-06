@@ -100,6 +100,15 @@ relaunched; running process memory and SSH connections are not resumed.
 `chezmoi apply` installs the plugins through TPM when the config changes. In an
 existing tmux server, reload with `Ctrl-a`, then `r` after installation.
 
+## Agent panes
+
+TPM installs [tmux-agent-panes](https://github.com/junousia/tmux-agent-panes).
+Install [Herdr Core](https://github.com/herdrdev/herdr-core#install) so that
+`hc` is on PATH. The Nix tool environment supplies Python 3 and fzf.
+
+Run `hr codex` or `hr claude` from a tmux pane. Press `Ctrl-a`, then `A` to
+browse agents, `Alt-a` to jump to one that needs input, or `Alt-b` to return.
+
 ## Chezmoi Helpers
 
 The shell config adds a few helper commands when `chezmoi` is installed:

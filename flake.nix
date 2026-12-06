@@ -25,6 +25,7 @@
               tmux
               neovim
               fzf
+              python3
               ripgrep
               bat
               delta
