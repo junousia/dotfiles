@@ -153,3 +153,15 @@ start.
 
 - `chezmoi apply` is the only way this repo manages dotfiles; do not copy or symlink tracked files manually.
 - Machine-specific values and secrets should stay in the untracked `~/.local_profile` or `~/.zshrc.local` files.
+
+## Changes and releases
+
+Open a pull request against `master` for dotfile changes. GitHub Actions
+builds the Docker image for each pull request.
+
+To publish a release, include an edit to [.github/release.md](.github/release.md)
+in a pull request. Put the new version on the first line and the release notes
+below it. Use `vYYYY.MM.DD` with a suffix such as `.1` for another release on
+the same day. Merging the pull request creates the tag and publishes the
+release from the merge commit. Ordinary pull requests leave the release file
+alone.

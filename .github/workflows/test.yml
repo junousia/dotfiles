@@ -1,9 +1,11 @@
-name: Build Docker Image on Review Branches
+name: Check dotfiles
 
 on:
-  push:
-    branches:
-      - 'review/**'
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
   build:

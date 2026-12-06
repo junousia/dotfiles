@@ -1,0 +1,50 @@
+name: Publish dotfiles release
+
+on:
+  push:
+    branches: [master]
+    paths: ['.github/release.md']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the version approved in the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          read -r tag < .github/release.md
+          if [[ ! $tag =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[1-9][0-9]*)?$ ]]; then
+            echo 'Expected a version like v2026.12.06 or v2026.12.06.1 on the first line.'
+            exit 1
+          fi
+
+          tag_ref="refs/tags/$tag"
+          refs=$(git ls-remote origin "$tag_ref" "$tag_ref^{}")
+          if [[ -n $refs ]]; then
+            # Annotated tags include a second line for the underlying commit.
+            target=$(awk -v ref="$tag_ref" '
+              $2 == ref { tag = $1 }
+              $2 == ref "^{}" { commit = $1 }
+              END { print commit ? commit : tag }
+            ' <<< "$refs")
+            if [[ $target != "$GITHUB_SHA" ]]; then
+              echo "Release tag $tag already points to a different commit."
+              exit 1
+            fi
+            if [[ $(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null) == false ]]; then
+              echo "Release $tag is already published."
+              exit 0
+            fi
+          fi
+
+          tail -n +2 .github/release.md > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Dotfiles $tag" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
